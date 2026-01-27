@@ -1,0 +1,25 @@
+﻿@page
+@model SearchSphere.Web.Pages.HotelsModel
+
+<h2>All Hotels (From MongoDB)</h2>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Name</th>
+        <th>City</th>
+        <th>Price</th>
+        <th>Rating</th>
+        <th>Amenities</th>
+    </tr>
+
+    @foreach (var h in Model.Hotels)
+    {
+        <tr>
+            <td>@h.Name</td>
+            <td>@h.City</td>
+            <td>@h.PricePerNight</td>
+            <td>@h.Rating</td>
+            <td>@string.Join(", ", h.Amenities)</td>
+        </tr>
+    }
+</table>

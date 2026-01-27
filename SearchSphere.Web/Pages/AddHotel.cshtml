@@ -1,0 +1,20 @@
+﻿@page
+@model SearchSphere.Web.Pages.AddHotelModel
+
+<h2>Add Hotel</h2>
+
+<form method="post">
+    <input asp-for="Hotel.Name" placeholder="Hotel Name" />
+    <input asp-for="Hotel.City" placeholder="City" />
+    <input asp-for="Hotel.PricePerNight" placeholder="Price Per Night" />
+    <input asp-for="Hotel.Rating" placeholder="Rating" />
+    <textarea asp-for="Hotel.Description" placeholder="Description"></textarea>
+    <input asp-for="AmenitiesInput" placeholder="Amenities (comma separated)" />
+
+    <button type="submit">Save</button>
+</form>
+
+@if (Model.Success)
+{
+    <p style="color:green;">Hotel saved successfully!</p>
+}
