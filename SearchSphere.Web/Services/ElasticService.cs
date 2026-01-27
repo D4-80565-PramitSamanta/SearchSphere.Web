@@ -111,7 +111,7 @@ namespace SearchSphere.Web.Services
 
 
 
-        public async Task<List<Hotel>> SearchAsync(string query)
+        public async Task<List<Hotel>> IntentSearchAsyncSearchAsync(string query)
         {
             if (string.IsNullOrWhiteSpace(query))
                 return new List<Hotel>();
