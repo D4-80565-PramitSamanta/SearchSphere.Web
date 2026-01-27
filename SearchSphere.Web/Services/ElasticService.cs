@@ -58,24 +58,24 @@ namespace SearchSphere.Web.Services
         }
 
         // basic search with typo-tolerance OR terms
-        public async Task<List<Hotel>> SearchAsync(string query)
-        {
-            if (string.IsNullOrWhiteSpace(query))
-                return new List<Hotel>();
+        //public async Task<List<Hotel>> SearchAsync(string query)
+        //{
+        //    if (string.IsNullOrWhiteSpace(query))
+        //        return new List<Hotel>();
 
-            var response = await _client.SearchAsync<Hotel>(s => s
-                .Index(IndexName)
-                .Query(q => q
-                    .MultiMatch(m => m
-                        .Fields(new[] { "name", "city", "description", "amenities" })
-                        .Query(query)
-                        .Fuzziness(new Fuzziness("Auto")) // typo-tolerance
-                    )
-                )
-            );
+        //    var response = await _client.SearchAsync<Hotel>(s => s
+        //        .Index(IndexName)
+        //        .Query(q => q
+        //            .MultiMatch(m => m
+        //                .Fields(new[] { "name", "city", "description", "amenities" })
+        //                .Query(query)
+        //                .Fuzziness(new Fuzziness("Auto")) // typo-tolerance
+        //            )
+        //        )
+        //    );
 
-            return response.Documents.ToList();
-        }
+        //    return response.Documents.ToList();
+        //}
 
         // basic search with typo-tolerance AND terms
 
@@ -109,6 +109,87 @@ namespace SearchSphere.Web.Services
         //    return response.Documents.ToList();
         //}
 
+
+
+        public async Task<List<Hotel>> SearchAsync(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+                return new List<Hotel>();
+
+
+            var tokens = query.ToLower().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            bool isCheap = tokens.Contains("cheap");
+            bool isLuxury = tokens.Contains("luxury");
+            bool isFamily = tokens.Contains("family");
+
+            // remove intent keywords from the real search query
+            var cleanedQuery = string.Join(" ",
+                tokens.Where(t => t != "cheap" && t != "luxury" && t != "family")
+            );
+
+
+            var response = await _client.SearchAsync<Hotel>(s => s
+                .Index(IndexName)
+                .Sort(srt => srt
+                .Score(sc => sc.Order(SortOrder.Desc)))
+                .Query(q => q
+                .FunctionScore(fs =>
+                {
+                    fs.Query(q2 => q2
+                        .MultiMatch(mm => mm
+                            .Fields(new[] { "name", "city", "description", "amenities" })
+                            .Query(cleanedQuery)
+                            .Fuzziness(new Fuzziness("AUTO"))
+                            .Operator(Operator.And)
+                        )
+                    );
+
+                    if (isCheap)
+                    {
+                        fs.Functions(f => f
+                            .FieldValueFactor(ff => ff
+                                .Field("pricePerNight")
+                                .Modifier(FieldValueFactorModifier.Reciprocal)
+                                .Factor(10000)
+                                .Missing(10000)
+                            ).Weight(10)
+                        );
+                    }
+
+                    if (isLuxury)
+                    {
+                        fs.Functions(f => f
+                            .FieldValueFactor(ff => ff
+                                .Field("rating")
+                                .Modifier(FieldValueFactorModifier.Square)
+                                .Factor(5)
+                                .Missing(1)
+                            ).Weight(8)
+                        );
+                    }
+
+                    if (isFamily)
+                    {
+                        fs.Functions(f => f
+                            .Filter(qf => qf
+                                .Term(t => t
+                                    .Field("amenities")
+                                    .Value("family")
+                                )
+                            ).Weight(20)
+                        );
+                    }
+
+                    fs.ScoreMode(FunctionScoreMode.Multiply);
+                    fs.BoostMode(FunctionBoostMode.Multiply);
+                })
+            )
+
+            );
+
+            return response.Documents.ToList();
+        }
 
 
 
