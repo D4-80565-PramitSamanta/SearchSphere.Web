@@ -23,7 +23,7 @@ namespace SearchSphere.Web.Pages
         {
             if (!string.IsNullOrWhiteSpace(Query))
             {
-                Results = await _elastic.SearchAsync(Query);
+                Results = await _elastic.IntentSearchAsync(Query);
             }
         }
     }
