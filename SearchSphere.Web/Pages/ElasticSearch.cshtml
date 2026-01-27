@@ -1,0 +1,50 @@
+﻿@page
+@model SearchSphere.Web.Pages.ElasticSearchModel
+@{
+    ViewData["Title"] = "Elastic Hotel Search";
+}
+
+<h2>Elastic Hotel Search</h2>
+
+<form method="get">
+    <input type="text" name="Query" value="@Model.Query"
+           placeholder="Search hotels, city, amenities..."
+           style="width:350px;padding:8px;" />
+    <button type="submit">Search</button>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(Model.Query))
+{
+    <p>Showing results for "<b>@Model.Query</b>": @Model.Results.Count hotels found.</p>
+
+    @if (Model.Results.Any())
+    {
+        <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;">
+            <thead style="background:#f2f2f2;">
+                <tr>
+                    <th>Name</th>
+                    <th>City</th>
+                    <th>Price</th>
+                    <th>Rating</th>
+                    <th>Amenities</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var h in Model.Results)
+                {
+                    <tr>
+                        <td>@h.Name</td>
+                        <td>@h.City</td>
+                        <td>@h.PricePerNight</td>
+                        <td>@h.Rating</td>
+                        <td>@string.Join(", ", h.Amenities)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No hotels found matching your search.</p>
+    }
+}

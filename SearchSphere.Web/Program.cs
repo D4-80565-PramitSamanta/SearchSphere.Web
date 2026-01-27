@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddSingleton<MongoService>();
+builder.Services.AddSingleton<ElasticService>();
 
 
 var app = builder.Build();
